@@ -1,0 +1,20 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Users can read/write their own data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+      
+      // Subcollection for itineraries
+      match /itineraries/{itineraryId} {
+        allow read, write: if request.auth != null && request.auth.uid == userId;
+      }
+    }
+    
+    // Destinations are public read
+    match /destinations/{destId} {
+      allow read: if true;
+      allow write: if false; // Admin only
+    }
+  }
+}
